@@ -4,7 +4,6 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check",
     "dev": "bun --watch src/index.ts"
   },
   "devDependencies": {
@@ -15,7 +14,7 @@
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
-    "hono": "^4.13.17",
+    "hono": "^4.13.20",
     "zod": "^4.6.7"
   }
 }

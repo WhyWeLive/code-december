@@ -1,11 +1,8 @@
-import { ApplicationModule } from "./modules/application/application.module";
+import { ApplicationModule } from "./application/application.module";
 
-const application = new ApplicationModule()
-    .init()
-    .start();
-
+const application = new ApplicationModule().init().start();
 
 export default {
-    fetch: application.fetch,
-    port: 3000
-}
+  fetch: application.fetch,
+  port: 3001,
+};
