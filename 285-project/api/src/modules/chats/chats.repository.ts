@@ -1,5 +1,7 @@
 import { Database } from "bun:sqlite";
-import type { ChatMessageType, ChatType } from "./chats.types";
+import { chatWithMembersRowSchema, type ChatMessageType, type ChatType, type ChatWithMembersRowType } from "./chats.types";
+import { chatWithMembersQuery } from "./chats.constants";
+import { use } from "hono/jsx";
 
 export class ChatsRepository {
   constructor(private readonly database: Database) {}
@@ -31,7 +33,15 @@ export class ChatsRepository {
     `);
   }
 
-  public findAll(): ChatType[] {}
+  public findAll(userId: number): ChatType[] {
+    const rows = this.database
+    .query<ChatWithMembersRowType, [number, number]>(
+        `${chatWithMembersQuery} WHERE chats.firstMemberId = ? OR chats.secondMemberId = ?`
+    )
+    .all(userId, userId);
+
+    return chatWithMembersRowSchema.array().parse(rows);
+  }
 
   public findById(id: number): ChatType | null {}
 
@@ -44,7 +54,7 @@ export class ChatsRepository {
   public getMessages(
     chatId: number,
   ): ChatMessageType[] {
-    
+
   }
 
   public createMessage(
