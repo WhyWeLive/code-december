@@ -99,7 +99,7 @@ export class AuthController {
     const path = c.req.path;
     const header = (c.req.header("Authorization") ?? "").split(" ");
 
-    if (path.startsWith("/api/auth/register") || path.startsWith("/api/auth/auth")) {
+    if (path.startsWith("/auth/register") || path.startsWith("/auth/auth")) {
       await next();
       return;
     }
