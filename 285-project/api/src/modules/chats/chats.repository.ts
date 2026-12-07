@@ -1,4 +1,5 @@
 import { Database } from "bun:sqlite";
+import type { ChatMessageType, ChatType } from "./chats.types";
 
 export class ChatsRepository {
   constructor(private readonly database: Database) {}
@@ -29,4 +30,32 @@ export class ChatsRepository {
         );
     `);
   }
+
+  public findAll(): ChatType[] {}
+
+  public findById(id: number): ChatType | null {}
+
+  public create(
+    title: string,
+    firstMemberId: number,
+    secondMemberId: number,
+  ): ChatType | null {}
+
+  public getMessages(
+    chatId: number,
+  ): ChatMessageType[] {
+    
+  }
+
+  public createMessage(
+    authorId: number,
+    chatId: number,
+    content: string
+  ): ChatMessageType {
+
+  }
+
+  public update(id: number, title: string): ChatType | null {}
+
+  public destroy(id: number): ChatType | null {}
 }
