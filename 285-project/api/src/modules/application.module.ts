@@ -1,24 +1,31 @@
 import { Hono } from "hono";
-import { Database } from "bun:sqlite";
 import { UsersModule } from "./users/users.module";
+import { Database } from "bun:sqlite";
 
 export class ApplicationModule {
-  private readonly server: Hono; // CHANGED
+  private readonly server: Hono;
   private readonly database: Database;
   private readonly users: UsersModule;
 
   constructor() {
-    this.server = new Hono(); // CHANGED
-    this.database = new Database("api.sqlite");
+    this.server = new Hono();
+    this.database = new Database("platform.sqlite");
+    this.database.run("PRAGMA foreign_keys = ON");
     this.users = new UsersModule(this.database);
+
   }
 
   public init(): ApplicationModule {
-    this.users.init();
+    const { authRouter, usersRouter, validate } = this.users.init()
+
+    this.server.use('*', validate);
+
+    this.server.route("/api/users", usersRouter);
+    this.server.route("/api/auth", authRouter);
 
     return this;
   }
-  // CHANGED
+
   public start(): Hono {
     return this.server;
   }
