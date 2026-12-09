@@ -14,9 +14,9 @@ import {
   type AuthServiceUserResponse,
 } from "../services/auth.service";
 import { useNavigate } from "react-router";
+import { apiSetToken } from "../services/base.service";
 
 type ApplicationRootContextType = {
-  isLoading: boolean;
   token?: string | undefined;
   user?: AuthServiceUserResponse | undefined;
   error?: string | undefined;
@@ -27,7 +27,7 @@ type ApplicationRootContextType = {
 };
 
 export const ApplicationRootContext = createContext<ApplicationRootContextType>(
-  { isLoading: false } as ApplicationRootContextType,
+  {} as ApplicationRootContextType,
 );
 
 export const ApplicationRootProvider = ({ children }: PropsWithChildren) => {
@@ -47,21 +47,28 @@ export const ApplicationRootProvider = ({ children }: PropsWithChildren) => {
       return;
     }
 
+    apiSetToken(token);
     setToken(token);
   }, []);
 
   useEffect(() => {
+    setIsLoading(true);
+
     if (!token) {
       navigate("/");
+      setIsLoading(false);
       return;
     }
 
-    apiME(token).then((response) => {
+    apiSetToken(token);
+
+    apiME().then((response) => {
       if (!response.success) {
         console.log(`[CONTEXT-ME] error: ${response.error}`);
         setToken(undefined);
         localStorage.removeItem("AUTH_TOKEN");
         navigate("/");
+        setIsLoading(false);
         return;
       }
 
@@ -70,17 +77,15 @@ export const ApplicationRootProvider = ({ children }: PropsWithChildren) => {
         `[CONTEXT-ME] success: ${JSON.stringify(response.data, null, 2)}`,
       );
       navigate("/home");
+      setIsLoading(false);
     });
   }, [token]);
 
   const auth = async (data: AuthServiceAuthRequest): Promise<void> => {
-    setIsLoading(true);
-
     const response = await apiAuth(data);
 
     if (!response.success) {
       setError(response.error);
-      setIsLoading(false);
       console.log(`[CONTEXT-AUTH] error: ${response.error}`);
       return;
     }
@@ -88,17 +93,14 @@ export const ApplicationRootProvider = ({ children }: PropsWithChildren) => {
     setError(undefined);
     setToken(response.data.token);
     localStorage.setItem("AUTH_TOKEN", response.data.token);
-    setIsLoading(false);
     console.log(`[CONTEXT-AUTH] success: ${response.data.token}`);
   };
 
   const register = async (data: AuthServiceRegisterRequest): Promise<void> => {
-    setIsLoading(true);
     const response = await apiRegister(data);
 
     if (!response.success) {
       setError(response.error);
-      setIsLoading(false);
       console.log(`[CONTEXT-REGISTER] error: ${response.error}`);
       return;
     }
@@ -106,18 +108,25 @@ export const ApplicationRootProvider = ({ children }: PropsWithChildren) => {
     setError(undefined);
     setToken(response.data.token);
     localStorage.setItem("AUTH_TOKEN", response.data.token);
-    setIsLoading(false);
     console.log(`[CONTEXT-REGISTER] success: ${response.data.token}`);
   };
 
   const logout = async (): Promise<void> => {
     localStorage.removeItem("AUTH_TOKEN");
     setToken(undefined);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-full text-bold text-blue-500 items-center justify-center">
+        LOADING...
+      </div>
+    );
   }
 
   return (
     <ApplicationRootContext.Provider
-      value={{ isLoading, token, user, error, auth, register, logout }}
+      value={{ token, user, error, auth, register, logout }}
     >
       {children}
     </ApplicationRootContext.Provider>

@@ -1,8 +1,22 @@
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: "https://p8082-c95d-97f0.kitties.dev/api",
+  baseURL:
+    "https://gigaide-bb13fd58-bbc4-41e9-9f6e-7a1f3ae637ae.containerapps.ru/proxy/3001/api/",
+
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
+
+export const apiSetToken = (token: string | undefined): void => {
+  if (token) {
+    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+    return;
+  }
+
+  delete api.defaults.headers.common.Authorization;
+};
 
 api.interceptors.response.use(
   (response) => response,
